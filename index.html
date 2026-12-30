@@ -106,10 +106,10 @@ const rnd=m=>{const a=new Uint32Array(1),lim=Math.floor(2**32/m)*m;do crypto.get
 let raw,cur=[],timer;
 // raw bewaart het wachtwoord zonder opmaak, zodat hoofdletter en vreemd teken er los aan en uit kunnen
 const make=()=>{
-  const set=new Set;while(set.size<opt.n)set.add(WORDS[rnd(WORDS.length)]);
+  const set=new Set;while(set.size<4)set.add(WORDS[rnd(WORDS.length)]);
   return{w:[...set],d:10+rnd(90),s:SYM[rnd(SYM.length)]}};
 const build=()=>{
-  cur=raw.w.map((w,i)=>opt.cap&&!i?(w.startsWith("ij")?"IJ"+w.slice(2):w[0].toUpperCase()+w.slice(1)):w);
+  cur=raw.w.slice(0,opt.n).map((w,i)=>opt.cap&&!i?(w.startsWith("ij")?"IJ"+w.slice(2):w[0].toUpperCase()+w.slice(1)):w);
   cur.push(raw.d+(opt.sym?raw.s:""))};
 const ORN='<svg class="orn" viewBox="0 0 26 26" aria-hidden="true"><path d="M0 0h20Q10 3 11 11Q3 10 0 20z"/><circle cx="17" cy="17" r="3"/></svg>'.repeat(4);
 const show=()=>{
@@ -136,7 +136,7 @@ const copy=async()=>{
   timer=setTimeout(()=>{$("copy").textContent="Kopiëren"},2000)};
 $("looks").innerHTML=LOOKS.map(([k,t,,b])=>`<label title="${t}"><input type="radio" name="look" id="look-${k}" value="${k}" aria-label="${t}"><b style="background:${b}"></b></label>`).join("");
 $("look-"+opt.look).checked=true;
-$("num").addEventListener("click",()=>{opt.n=opt.n===4?3:4;store();next()});
+$("num").addEventListener("click",()=>{opt.n=opt.n===4?3:4;store();build();show()});
 for(const k of["sym","cap"])$(k).addEventListener("click",()=>{opt[k]=!opt[k];store();build();show()});
 $("looks").addEventListener("change",e=>{opt.look=e.target.value;store();look()});
 $("new").addEventListener("click",next);
