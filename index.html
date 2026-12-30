@@ -29,7 +29,7 @@
 [data-look=strak]{--s:#ececec;--k:#111;--ink:#111;--top:#111;--r:28px}
 [data-look=nacht]{--s:#3a2f78;--k:#ffe9a8;--o:#1a1440;--bg:#1a1440;--ink:#fff;--top:#1a1440;--r:28px;color-scheme:dark}
 :root:is([data-look=plank],[data-look=bord],[data-look=strak],[data-look=nacht]){--f:"Familjen Grotesk"}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
 html{height:100%;background:var(--bg)}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:500 17px/1.4 var(--f),"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;overflow-x:clip;border-top:env(safe-area-inset-top,0px) solid var(--top)}
 #stage{flex:1 0 350px;container-type:size;position:relative;overflow:hidden;cursor:pointer}
