@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="nl" data-look="nacht">
+<!-- Woorden gecontroleerd met de OpenTaal-woordenlijst, https://opentaal.org (CC BY 3.0) -->
+<head><meta charset="utf-8">
+<title>Wachtwoordgenerator</title>
+<meta name="description" content="Maakt sterke wachtwoorden van Nederlandse woorden, met streepjes en een getal.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wachtwoord">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1440">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Overpass";font-weight:500;font-display:swap;src:url(overpass-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Overpass";font-weight:700;font-display:swap;src:url(overpass-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Libre Caslon Text";font-weight:700;font-display:swap;src:url(libre-caslon-text-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Playwrite NL";font-weight:400;font-display:swap;src:url(playwrite-nl-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"B612 Mono";font-weight:700;font-display:swap;src:url(b612-mono-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Familjen Grotesk";font-weight:500;font-display:swap;src:url(familjen-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Familjen Grotesk";font-weight:700;font-display:swap;src:url(familjen-grotesk-latin-700-normal.woff2) format("woff2")}
+:root{--s:#dfe7f7;--k:#0b3f9c;--o:#fff;--bg:#fff;--ink:#1d1512;--top:#7c2f20;--r:10px;--f:Overpass;color-scheme:light}
+@media(prefers-color-scheme:dark){[data-look=straat]:not([data-theme=light]){--s:#26355c;--k:#8db4ff;--o:#0a1c40;--bg:#17120f;--ink:#f6eeea;--top:#431810;color-scheme:dark}}
+[data-look=delft]{--s:#dbe4f6;--k:#1f3f94;--bg:#fbfaf5;--ink:#1f3f94;--top:#1f3f94;--r:3px;--f:"Libre Caslon Text",Georgia}
+[data-look=plank]{--s:#ffe2a0;--k:#5a2e12;--o:#fff6e2;--bg:#ffc94d;--ink:#33200f;--top:#5a2e12}
+[data-look=bord]{--s:#fff0a8;--k:#101a4d;--o:#ffd21f;--bg:#ffd21f;--ink:#101a4d;--top:#101a4d;--r:4px}
+[data-look=strak]{--s:#ececec;--k:#111;--ink:#111;--top:#111;--r:28px}
+[data-look=nacht]{--s:#3a2f78;--k:#ffe9a8;--o:#1a1440;--bg:#1a1440;--ink:#fff;--top:#1a1440;--r:28px;color-scheme:dark}
+:root:is([data-look=plank],[data-look=bord],[data-look=strak],[data-look=nacht]){--f:"Familjen Grotesk"}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;background:var(--bg)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:500 17px/1.4 var(--f),"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;overflow-x:clip;border-top:env(safe-area-inset-top,0px) solid var(--top)}
+#stage{flex:1 0 350px;container-type:size;position:relative;overflow:hidden;cursor:pointer}
+#pw{height:100%;-webkit-user-select:text;user-select:text}
+main{width:min(100%,560px);margin:0 auto;padding:16px max(20px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+@media(orientation:landscape) and (min-width:700px){body{flex-direction:row;align-items:stretch}#stage{flex:1 1 56%;position:sticky;top:0;height:calc(100dvh - env(safe-area-inset-top,0px))}main{flex:0 0 min(44%,440px);margin:0;align-self:center}}
+button{font:inherit;cursor:pointer}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{font-weight:700;font-size:18px;min-height:56px;border-radius:var(--r);border:2px solid var(--k);background:none;color:var(--k);padding:0 6px}
+#copy{background:var(--k);color:var(--o)}.btn:active{opacity:.75}
+:focus-visible{outline:3px solid var(--k);outline-offset:3px}
+.three{display:grid;grid-template-columns:1fr 1.05fr 1fr;gap:8px;margin-top:10px}
+.three button{font-size:14px;font-weight:500;min-height:46px;border:1px solid var(--k);border-radius:var(--r);background:none;color:var(--k);padding:0 2px}
+.three [aria-pressed=true]{border-width:2px;font-weight:700;background:var(--s)}
+#looks{display:flex;justify-content:center;gap:4px;margin-top:12px}
+#looks label{position:relative;cursor:pointer;width:46px;height:44px;display:grid;place-items:center}
+#looks input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+#looks b{width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1px rgb(128 128 128/.7)}
+#looks input:checked+b{outline:2.5px solid var(--k);outline-offset:3px}
+#looks input:focus-visible+b{outline:4px solid var(--k);outline-offset:3px}
+/* Straatnaambord */
+[data-look=straat] #stage{background:#a8432f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='52'%3E%3Cpath d='M0 1.5H76M0 27.5H76M1.5 0V26M39.5 26V52' stroke='%23000' stroke-opacity='.24' stroke-width='3'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){[data-look=straat]:not([data-theme=light]) #stage{background-color:#5e2419}}
+[data-look=straat] #pw{position:absolute;inset:0;margin:auto;height:max-content;width:min(100% - 40px,780px);min-height:190px;border:4px solid #fff;outline:9px solid #0b3f9c;outline-offset:-1px;border-radius:7px;background:#0b3f9c;color:#fff;box-shadow:0 17px 0 6px rgb(0 0 0/.28);padding:20px 12px 14px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;font:700 clamp(25px,7cqw,48px)/1.2 Overpass,Arial,sans-serif}
+[data-look=straat] #pw{width:min(100% - 56px,764px)}
+/* Delfts blauw */
+[data-look=delft] #pw{background:#c9c6bb;display:grid;grid-template-columns:1fr 1fr;gap:3px;grid-auto-rows:1fr;border-bottom:3px solid #c9c6bb}
+[data-look=delft] #pw span{position:relative;background:linear-gradient(135deg,#fffefb,#f1efe6);color:#1f3f94;display:grid;place-items:center;font-weight:700;font-size:clamp(18px,5.6cqw,38px)}
+[data-look=delft] #pw span:last-child:nth-child(odd){grid-column:span 2;font-size:clamp(34px,11cqw,64px)}
+.orn{position:absolute;width:clamp(20px,7cqw,40px);height:clamp(20px,7cqw,40px);fill:#2a4fae}.orn:nth-of-type(1){top:0;left:0}.orn:nth-of-type(2){top:0;right:0;transform:scaleX(-1)}.orn:nth-of-type(3){bottom:0;left:0;transform:scaleY(-1)}.orn:nth-of-type(4){bottom:0;right:0;transform:scale(-1)}
+/* Leesplank */
+[data-look=plank] #pw{display:flex;flex-wrap:wrap;align-content:space-evenly;justify-content:center;gap:0 12px;max-width:620px;margin:auto;padding:4px 10px;font:400 clamp(15px,min(5.6cqw,5.8cqh),34px)/1 "Playwrite NL",cursive}
+[data-look=plank] #pw span{background:#fffdf6;color:#33200f;padding:1.05em .65em .95em;border-radius:3px;box-shadow:0 2px 0 #d8c9a8;position:relative;min-width:6.4em;text-align:center}
+[data-look=plank] #pw span::after{content:"";position:absolute;left:-14px;right:-14px;top:100%;height:12px;background:linear-gradient(#b56a34 60%,#7d431b 60%);border-radius:2px}
+[data-look=plank] #pw span:nth-child(3n+1){transform:rotate(-1.2deg)}[data-look=plank] #pw span:nth-child(3n){transform:rotate(1deg)}
+[data-look=plank] #pw span:last-child{color:#c4291c}
+/* Vertrekbord */
+[data-look=bord] #stage{background:#101a4d}
+[data-look=bord] #pw{--h:clamp(36px,min(10.4cqw,11.6cqh),66px);display:flex;flex-direction:column;justify-content:center;gap:calc(var(--h)*.2);padding:0 14px;max-width:660px;margin:auto}
+[data-look=bord] #pw span{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+[data-look=bord] #pw i{font:700 calc(var(--h)*.52)/var(--h) "B612 Mono",monospace;text-align:center;color:#fff;height:var(--h);border-radius:3px;background:linear-gradient(#23262e 48%,#000 48%,#000 52%,#2e323c 52%)}
+[data-look=bord] #pw span:last-child i{color:#ffd21f}
+/* Strak */
+[data-look=strak] #pw{display:flex;flex-direction:column;justify-content:center;font-weight:700;font-size:clamp(32px,min(13.5cqw,12cqh),84px);line-height:1.06;letter-spacing:-.02em;padding:0 24px;max-width:780px;margin:auto}
+[data-look=strak] #pw span:last-child{color:#d9360f}
+/* Molennacht */
+[data-look=nacht] #stage{background:linear-gradient(#1a1440,#4a3a94 58%,#e58a7b 84%)}
+[data-look=nacht] #pw{position:relative;z-index:1;padding:max(20px,8cqh) 16px 0;color:#fff;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;font:700 clamp(21px,min(7.6cqw,6.8cqh),52px)/1.24 var(--f),"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em}
+#mill{display:none}[data-look=nacht] #mill{display:block;position:absolute;left:0;bottom:-1px;width:100%;aspect-ratio:340/210;max-height:66%}
+</style></head><body>
+<div id="stage"><div id="pw" role="group"></div>
+<svg id="mill" viewBox="0 0 340 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="82" cy="62" r="30" fill="#ffe9a8"/><path d="M0 160Q90 138 180 156T340 148V210H0z" fill="#3b2a6b"/><path d="M222 168L234 88Q248 72 262 88L274 168z" fill="#1a1440"/><path d="M243 122h10v13h-10zM243 145h10v13h-10z" fill="#ffd66b"/><g transform="rotate(24 248 90)" stroke="#1a1440" stroke-width="4" fill="#1a1440"><path d="M248 16V164M174 90H322"/><path fill-opacity=".75" stroke-width="1.5" d="M250 18h13v56h-13zM246 162h-13v-56h13zM320 92v13h-56v-13zM176 88v-13h56v13z"/></g><path d="M0 176Q120 164 340 178V210H0z" fill="#1a1440"/><path d="M96 210Q130 190 122 176h22Q160 192 170 210z" fill="#e58a7b"/></svg></div>
+<main>
+<div class="row"><button class="btn" id="copy">Kopiëren</button><button class="btn" id="new">Vernieuwen</button></div>
+<div class="three"><button id="cap">Hoofdletter</button><button id="sym">Vreemd teken</button><button id="num"></button></div>
+<div id="looks" role="radiogroup" aria-label="Uiterlijk"></div>
+</main>
+<script>
+{
+const WORDS="aardbei aardbol abrikoos accordeon achtbaan acrobaat adder adres afdruk agenda akker album alpaca amandel ananas anker antenne antilope appel appelsap arend armband astronaut atelier atlas atoom augurk automaat avond avontuur azijn baai badkamer bakfiets bakker bakkerij balk balkon ballade ballet ballon balpen balspel bamboe banaan band banier barbecue baret barometer baron basilicum baviaan bazaar beek beeld beer beitel beker bekken berg bergpas bericht berk bes beschuit beugel beuk bever bezem bezoeker biet bij bikkel biljart biljet bioscoop biscuit blad blik bliksem bloem bloempot bloes blok blokfluit blouse boek boeket boer boerin bokaal boomgaard boomstam boon boor boord boothuis bord bordspel borstel borstzak bos boter boterham bouillon bout braam bretel brief bries bril broccoli broche broeikas broek broekpak brok brommer brood broodmes brug bubbel buffel buffet bundel bungalow bureau bushalte cacao cactus cadeau cake camper camping cape capsule caravan cavia ceder ceintuur cello chalet chocolade cijfer cilinder circuit cirkel citroen clown clubhuis concert coupon courgette cowboy cracker croissant cursus dadel dagboek dakpan dakraam dal dambord dansles danszaal das dauw deken deksel den denktank deur deurbel diagram dienster dijk diner dirigent dobber doek dolfijn domino donder dooier doos doren douche draak drempel drop druif druppel duif duikboot duikbril duim duin dweil eclips eend eethuis egel eik eiland ekster eland elastiek embleem emmer engel envelop esdoorn etappe etmaal ezel fabel fabriek fakkel fanfare fazant fee feest festival fiets fietsbel film filter flamingo fles fluit folder fontein forel fragment framboos gaai game gang gans garde garnaal gast gazelle gazon gebak gedicht geit geldkist gevel gieter giraffe gitaar glijbaan glimlach golf golfbal gondel gordel gordijn goudmijn goudvis graad graan gracht grasveld greppel grill grot gum haai haan hagedis hagel hagelslag halsband hamer hamster handdoek hangar hangslot haring hark harp harpoen hart haven havik hazelnoot hefboom heide hek heks hemd hemel hengel herder herfst hert heuvel hobbel hobo hoed hommel hond honing hoorn horizon horloge hotel huis hulst hyacint icoon ijsbaan ijsbeer ijskast ijzel ijzer inktvis jaguar jam jas jumper jurk juweel kaars kaart kaas kabeljauw kabouter kachel kade kajak kajuit kalender kalf kameel kameleon kampvuur kan kanaal kanarie kandelaar kaneel kangoeroe kano kapel kapitein kapper kapstok karaf karavaan karnemelk karper karton kasboek kast kastanje kasteel kat katoen keizerin kelder kelk kelner kerk kers ketel ketting keuken kever kiezel kikker kip kist kladblok klaproos klarinet klas klaver klei klep kleur klimop klimrek klinker klok klokhuis klomp kluis knaap knevel knikker knipoog knobbel knoflook knol knoop knop knuffel koala koe koek koekenpan koelkast koerier koets koffer koffie koker kokosnoot kolf kolibrie kom komeet komkommer kompas konijn koningin kooi kookboek koolmees koor koord kopje korrel kostuum kous kraai kraal kraan krab krans krant krater kreeft krekel krent kring kristal kroket krokodil krokus kronkel kroon kruid kruik kruimel kruin kruiwagen kruk krul kuiken kuip kurk kussen kust kustweg kwal kwark kwartet kwast laan laars label labyrint ladder ladekast laken lama lamp landhuis landkaart lantaarn lavendel leerling leesbril leeuw lelie lente lepel leraar lessenaar lesuur lezer lezing libel licht lied lijster limoen limonade linde liniaal liter loket loopbrug loterij lucht luchtbed lucifer luik lynx maan madelief magazijn magneet makreel mand mandarijn mango mantel mascotte mast matinee matras matroos meer meeuw melkweg melodie meloen merel metselaar mier mijlpaal minibus mist modder moer moestuin mok molecuul molen molenaar molenwiek monument mos moskee mossel mosterd motor mug muis mummie munt mus muts muur muziek narcis nest neushoorn nijlpaard nikkel noot oase ochtend oefening oester oliebol olifant omelet ontbijt onweer ooievaar oorbel oorring opener orchidee order orgel orka orkest otter paard paart paashaas pad pakket paleis pallet palm palmboom panda paneel panter pantoffel papegaai papier paprika paraplu parasol park parkiet passer pasta pauw pedaal peddel peer pelgrim pelikaan penseel pension peper perron perzik piano pijl pilaar piloot pinda pindakaas pink pint pion pizza plaat plak plakboek planeet plank plant plas plateau plein plooi pluim pluis podium poeder poffertje polder pomp pompoen pont poort populier portret postbode poster potlood prairie prei prikbord prins printer pruim pudding puzzel quiz raadsel raam radijs raket rapport rasp ratel record refrein regen regenboog regenjas regisseur reiger reis rendier reus ridder riem riet rijm rijp rijst rijtuig rimpel ring rivier robot roeiboot roer rok roller rolmaat rondreis roodborst roos rotonde rots rotsblok rugzak rups sabel salade salon sandaal saus saxofoon schaaf schaal schaap schaar schaats schaduw schat schelp scherm schets schild schilder schildpad schip schipper schoen schommel school schop schors schotel schrift schroef schuit schutting schuur scooter seizoen serre servet servies silhouet sjaal ski sla slaapzak slager slak slee sleutel slof sloot sluier sluis slurf smid snavel sneeuw snijplank snoek snoep snoer snor snorkel soep soeplepel sok sopraan souvenir spaarpot spade spandoek spar spatel specht speer spek speler spiegel spijker spin spinazie spiraal spoel spons sprei springer sprookje staal stam stand stapel station steeg steelpan stekker stempel stengel step ster sticker stift stoel stoep stok stokbrood stoofpot stoplicht stopwatch storm straat strand streep strik stripboek strook stuur suiker surfplank taart tabel tablet tafel tafereel tak tandem tang tapijt taxi teen tegel tekening telegram telescoop tempel tender tent tenue terras teug thee theehuis theelepel theepot tijger timmerman tobbe tocht toeter toffee tol tomaat toneel tonijn toren touw tovenaar toverstaf traan tractor tram tramhalte trap trechter tree trein triangel tribune trofee trombone trommel trompet troon truck truffel trui tuba tuin tuinhuis tuinman tuinslang tuit tulp turf twijg uil uniform vaas valies valk vanille varen varken veen veer veerboot venster verf vergiet vernis vest vezel vijg vijl vijver vinger viool vislijn visser vla vlag vlam vlecht vleugel vlieg vlieger vliegtuig vlinder vloer vlot voet voetbal vogel voortuin vork vorst vos vriend vrucht vulpen vuurtoren vuurwerk waaier wad wafel wagen wagon walnoot walvis wasbak wasbeer waslijn water waterpas waterval week weerman weide weiland wekker werkbank werkstuk wesp wieg wiel wijk wijzer wikkel wilg wimpel wind winter wip wolf wolk woonboot worm wortel yoghurt zaad zaag zaal zadel zakdoek zaklamp zalm zand zandbak zandloper zanger zebra zebrapad zee zeebaars zeehond zeep zeester zegel zeil zeilboot zeiler zender zoeker zolder zomer zon zout zuil zuurstok zwaan zwaard zwaluw zwembad zwembroek zwerm".split(" "),SYM="!?@#$%&*+=";
+// sleutel, naam, kleur bovenrand, voorbeeldvlakje
+const LOOKS=[
+["nacht","Molennacht","#1a1440","radial-gradient(circle at 34% 40%,#ffe9a8 17%,transparent 19%),linear-gradient(#1a1440,#4a3a94 50%,#e58a7b 78%,#1a1440 79%)"],
+["straat","Straatnaambord","#7c2f20","linear-gradient(#0b3f9c,#0b3f9c) center/70% 46% no-repeat,#a8432f"],
+["delft","Delfts blauw","#1f3f94","radial-gradient(circle,#2a4fae 22%,transparent 24%),radial-gradient(circle at 0 0,#2a4fae 20%,transparent 22%),radial-gradient(circle at 100% 100%,#2a4fae 20%,transparent 22%),#fbfaf5"],
+["plank","Leesplank","#5a2e12","linear-gradient(#fffdf6,#fffdf6) center 38%/56% 40% no-repeat,linear-gradient(transparent 62%,#8a4a20 62%,#8a4a20 74%,transparent 74%),#ffc94d"],
+["bord","Vertrekbord","#101a4d","linear-gradient(transparent 68%,#ffd21f 68%),repeating-linear-gradient(90deg,#fff 0 5px,#101a4d 5px 10px) center 34%/70% 5px no-repeat,#101a4d"],
+["strak","Strak","#111111","linear-gradient(#111,#111) 28% 36%/44% 6px no-repeat,linear-gradient(#d9360f,#d9360f) 20% 66%/24% 6px no-repeat,#fff"]];
+const $=i=>document.getElementById(i),KEY="wachtwoord-opties",root=document.documentElement;
+const opt={n:4,sym:false,cap:true,look:"nacht",v:3};
+try{const s=JSON.parse(localStorage.getItem(KEY))||{};if([3,4].includes(s.n))opt.n=s.n;for(const k of["sym","cap"])if(typeof s[k]==="boolean")opt[k]=s[k];if(s.v===3&&LOOKS.some(l=>l[0]===s.look))opt.look=s.look}catch{}
+// Eerlijke willekeur: verwerp waarden die een scheve verdeling geven
+const rnd=m=>{const a=new Uint32Array(1),lim=Math.floor(2**32/m)*m;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%m};
+let cur=[],timer;
+const make=()=>{
+  const set=new Set;while(set.size<opt.n)set.add(WORDS[rnd(WORDS.length)]);
+  const p=[...set].map((w,i)=>opt.cap&&!i?(w.startsWith("ij")?"IJ"+w.slice(2):w[0].toUpperCase()+w.slice(1)):w);
+  p.push(10+rnd(90)+(opt.sym?SYM[rnd(SYM.length)]:""));return p};
+const ORN='<svg class="orn" viewBox="0 0 26 26" aria-hidden="true"><path d="M0 0h20Q10 3 11 11Q3 10 0 20z"/><circle cx="17" cy="17" r="3"/></svg>'.repeat(4);
+const show=()=>{
+  clearTimeout(timer);$("copy").textContent="Kopiëren";
+  $("pw").setAttribute("aria-label","Wachtwoord "+cur.join("-"));
+  $("pw").replaceChildren(...cur.map((w,i)=>{
+    const t=w+(i<cur.length-1?"-":""),e=document.createElement("span");
+    if(opt.look==="bord")e.append(...t.padEnd(10).split("").map(c=>{const x=document.createElement("i");x.textContent=c;return x}));
+    else{e.textContent=t;if(opt.look==="delft")e.insertAdjacentHTML("beforeend",ORN)}
+    return e}));
+  for(const k of["cap","sym"])$(k).setAttribute("aria-pressed",opt[k]);$("num").textContent=opt.n+" woorden"};
+const next=()=>{cur=make();show()};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(opt))}catch{}};
+const look=()=>{
+  const l=LOOKS.find(x=>x[0]===opt.look);root.dataset.look=l[0];
+  document.querySelector("meta[name=theme-color]")?.setAttribute("content",l[2]);show()};
+const copy=async()=>{
+  const t=cur.join("-");let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch{
+    const a=document.createElement("textarea");a.value=t;a.readOnly=true;a.style.cssText="position:fixed;top:0;opacity:0;font-size:16px";document.body.append(a);a.select();a.setSelectionRange(0,t.length);
+    try{ok=document.execCommand("copy")}catch{}a.remove()}
+  if(t!==cur.join("-"))return;
+  clearTimeout(timer);$("copy").textContent=ok?"Gekopieerd":"Lukt niet";
+  timer=setTimeout(()=>{$("copy").textContent="Kopiëren"},2000)};
+$("looks").innerHTML=LOOKS.map(([k,t,,b])=>`<label title="${t}"><input type="radio" name="look" id="look-${k}" value="${k}" aria-label="${t}"><b style="background:${b}"></b></label>`).join("");
+$("look-"+opt.look).checked=true;
+$("num").addEventListener("click",()=>{opt.n=opt.n===4?3:4;store();next()});
+for(const k of["sym","cap"])$(k).addEventListener("click",()=>{opt[k]=!opt[k];store();next()});
+$("looks").addEventListener("change",e=>{opt.look=e.target.value;store();look()});
+$("new").addEventListener("click",next);
+$("copy").addEventListener("click",copy);$("stage").addEventListener("click",copy);
+cur=make();look();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script></body></html>
