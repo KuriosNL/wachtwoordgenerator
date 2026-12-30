@@ -103,11 +103,14 @@ const opt={n:4,sym:false,cap:true,look:"nacht",v:3};
 try{const s=JSON.parse(localStorage.getItem(KEY))||{};if([3,4].includes(s.n))opt.n=s.n;for(const k of["sym","cap"])if(typeof s[k]==="boolean")opt[k]=s[k];if(s.v===3&&LOOKS.some(l=>l[0]===s.look))opt.look=s.look}catch{}
 // Eerlijke willekeur: verwerp waarden die een scheve verdeling geven
 const rnd=m=>{const a=new Uint32Array(1),lim=Math.floor(2**32/m)*m;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%m};
-let cur=[],timer;
+let raw,cur=[],timer;
+// raw bewaart het wachtwoord zonder opmaak, zodat hoofdletter en vreemd teken er los aan en uit kunnen
 const make=()=>{
   const set=new Set;while(set.size<opt.n)set.add(WORDS[rnd(WORDS.length)]);
-  const p=[...set].map((w,i)=>opt.cap&&!i?(w.startsWith("ij")?"IJ"+w.slice(2):w[0].toUpperCase()+w.slice(1)):w);
-  p.push(10+rnd(90)+(opt.sym?SYM[rnd(SYM.length)]:""));return p};
+  return{w:[...set],d:10+rnd(90),s:SYM[rnd(SYM.length)]}};
+const build=()=>{
+  cur=raw.w.map((w,i)=>opt.cap&&!i?(w.startsWith("ij")?"IJ"+w.slice(2):w[0].toUpperCase()+w.slice(1)):w);
+  cur.push(raw.d+(opt.sym?raw.s:""))};
 const ORN='<svg class="orn" viewBox="0 0 26 26" aria-hidden="true"><path d="M0 0h20Q10 3 11 11Q3 10 0 20z"/><circle cx="17" cy="17" r="3"/></svg>'.repeat(4);
 const show=()=>{
   clearTimeout(timer);$("copy").textContent="Kopiëren";
@@ -118,7 +121,7 @@ const show=()=>{
     else{e.textContent=t;if(opt.look==="delft")e.insertAdjacentHTML("beforeend",ORN)}
     return e}));
   for(const k of["cap","sym"])$(k).setAttribute("aria-pressed",opt[k]);$("num").textContent=opt.n+" woorden"};
-const next=()=>{cur=make();show()};
+const next=()=>{raw=make();build();show()};
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(opt))}catch{}};
 const look=()=>{
   const l=LOOKS.find(x=>x[0]===opt.look);root.dataset.look=l[0];
@@ -134,11 +137,11 @@ const copy=async()=>{
 $("looks").innerHTML=LOOKS.map(([k,t,,b])=>`<label title="${t}"><input type="radio" name="look" id="look-${k}" value="${k}" aria-label="${t}"><b style="background:${b}"></b></label>`).join("");
 $("look-"+opt.look).checked=true;
 $("num").addEventListener("click",()=>{opt.n=opt.n===4?3:4;store();next()});
-for(const k of["sym","cap"])$(k).addEventListener("click",()=>{opt[k]=!opt[k];store();next()});
+for(const k of["sym","cap"])$(k).addEventListener("click",()=>{opt[k]=!opt[k];store();build();show()});
 $("looks").addEventListener("change",e=>{opt.look=e.target.value;store();look()});
 $("new").addEventListener("click",next);
 $("copy").addEventListener("click",copy);$("stage").addEventListener("click",copy);
-cur=make();look();
+raw=make();build();look();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script></body></html>
