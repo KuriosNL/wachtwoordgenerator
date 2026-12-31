@@ -34,7 +34,7 @@ Na de eerste keer openen werkt de app ook zonder internet.
 
 - Wachtwoorden worden op je eigen toestel gemaakt, met de willekeurgenerator van de browser (`crypto.getRandomValues`).
 - Wachtwoorden worden niet bewaard of verstuurd. Alleen je instellingen blijven op je toestel.
-- De woordenlijst telt 995 woorden en is openbaar. De sterkte komt van de willekeurige keuze, niet van geheime woorden.
+- De woordenlijst telt 4096 gangbare woorden en is openbaar. De sterkte komt van de willekeurige keuze, niet van geheime woorden.
 
 ## Techniek
 
@@ -43,4 +43,5 @@ Een statische webapp zonder framework of bouwstap: `index.html`, een service wor
 ## Bronnen en licenties
 
 - Woorden gecontroleerd met de [OpenTaal-woordenlijst](https://github.com/OpenTaal/opentaal-wordlist) (CC BY 3.0).
+- Woorden gekozen op gebruiksfrequentie met [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (CC BY-SA 4.0).
 - Lettertypen: zie de `LICENSE`-bestanden.
